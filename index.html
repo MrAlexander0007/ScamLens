@@ -38,6 +38,24 @@
   footer{border-top:1px solid #27405f;padding-top:16px;color:#94a3b8;text-align:center}
   .samplebtns button{font-size:13.5px;padding:9px 13px}
   @media(max-width:700px){h1{font-size:38px}.navlinks{display:none}}
+
+  body{background:radial-gradient(900px 520px at 15% -10%,#fde68a 0,transparent 55%),radial-gradient(850px 500px at 95% 0,#bfdbfe 0,transparent 55%),linear-gradient(180deg,#fff7ed,#eff6ff);color:#172554}
+  .topbar{background:rgba(255,251,235,.92);border-bottom:1px solid #fcd34d}
+  .brand{color:#172554}.navlinks a{color:#334155}
+  .sub{color:#334155}.privacy{color:#15803d}
+  .feature,.card{background:rgba(255,255,255,.94);border:1px solid #fde68a;color:#172554;box-shadow:0 16px 36px rgba(180,83,9,.14)}
+  textarea{background:#fffbeb;color:#172554;border:1px solid #fcd34d}
+  .ghost{background:#fff;color:#92400e;border:1px solid #f59e0b}
+  details{background:#fffbeb;border:1px solid #fde68a}
+  summary{color:#b45309} footer{border-top:1px solid #fcd34d;color:#475569}
+  .tagline{display:inline-block;background:#172554;color:#fde68a;font-weight:900;padding:9px 16px;border-radius:999px;margin:8px 0}
+  .provider-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+  .provider{background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:14px;overflow-x:auto}
+  .provider table{border-collapse:collapse;width:100%;font-size:13.5px}
+  .provider th{background:#fef3c7;text-align:left;padding:7px}
+  .provider td{padding:7px;border-top:1px solid #fde68a;word-break:break-word}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;background:#dcfce7;color:#166534;font-weight:800;font-size:12px}
+  .pill.soon{background:#fef3c7;color:#92400e}
 </style>
 </head>
 <body>
@@ -52,8 +70,9 @@
   </nav>
 
   <h1>Scam<span>Lens</span></h1>
+  <div class="tagline">Paste. Check. Cross-check before you trust.</div>
   <div class="sub">Got a suspicious SMS, WhatsApp or email? Paste it here. ScamLens tells you
-  in simple words if it looks like a scam, why, and exactly what to do next.</div>
+  in simple words if it looks like a scam, why, and exactly what to do next. <strong>Always cross-check</strong> on the official app or website before you trust any message.</div>
   <div class="privacy">Private by design - your message is checked inside your browser. Nothing is uploaded.</div>
   <div>
     <a href="?demo=1"><button class="primary">▶ Live Demo</button></a>
@@ -99,6 +118,18 @@
       <button class="ghost" id="copywarn">Copy WhatsApp Warning</button>
       <span id="shared"></span>
     </div>
+    <div class="card"><h2>Link / Website Full Report</h2>
+      <p>Every link in the message is checked locally and cross-checked live on VirusTotal, Shodan and other platforms. Only the domain is sent for checking, never your full message.</p>
+      <div id="linkreport">Paste a message with a link to see the full link report.</div>
+      <h3>Cross-check cheyandi - always cross-check</h3>
+      <ol>
+        <li>Open the official app or type the official website yourself. Never use the link in the message.</li>
+        <li>Call only the number printed on your bank card or official website.</li>
+        <li>Search the exact message text on Google - scam messages are usually reported already.</li>
+        <li>Ask a family member or friend before paying or sharing OTP.</li>
+        <li>Money lost? Call 1930 immediately and report at cybercrime.gov.in.</li>
+      </ol>
+    </div>
     <div class="card"><h2>Deep Analysis</h2><div id="deep"></div></div>
   </div>
 
@@ -111,7 +142,7 @@
 </div>
 
 <script>
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const SAMPLES = {
   bank: "Dear Customer, your SBI account will be BLOCKED today. KYC expired. Update immediately at http://sbi-kyc-verify.xyz/login and share OTP to avoid account freeze. -SBI Bank",
   courier: "Your parcel is held at customs. Pay Rs 49 clearance fee now: bit.ly/parcel-pay49 else parcel returned in 2 hours. FedEx Team",
@@ -176,6 +207,51 @@ const PATTERNS = [
   {id:"free_gift", title:"Free gift / free recharge bait", weight:10, type:"Bait",
    regex:/free (recharge|gift|iphone|mobile|data)|100% free|free.*claim now/i,
    why:"Free gifts are bait to steal details or install malware. Nothing valuable is free through a random message."},
+  {id:"digital_arrest", title:"Digital arrest / police video call threat", weight:26, type:"Digital arrest scam",
+   regex:/digital arrest|cbi officer|police.*video call|arrest warrant|money laundering.*your (account|aadhaar)|parcel.*drugs|narcotics/i,
+   why:"Police, CBI and courts never arrest anyone on a video call or ask to transfer money to a safe account. This is the digital arrest scam."},
+  {id:"task_scam", title:"Part-time task / like-and-earn scam", weight:20, type:"Task scam",
+   regex:/part.?time (job|task)|like (videos|posts).*earn|youtube.*like.*earn|telegram task|prepaid task|complete tasks.*earn/i,
+   why:"Like-and-earn tasks pay small amounts first, then demand large prepaid deposits. The deposit is the scam."},
+  {id:"challan", title:"Traffic challan payment link", weight:16, type:"Challan impersonation",
+   regex:/challan.*(pay|pending|link)|traffic fine.*pay|e-?challan.*http/i,
+   why:"Pay challans only on the official Parivahan or state traffic police website you open yourself, never SMS links."},
+  {id:"fastag", title:"FASTag / toll recharge bait", weight:14, type:"FASTag impersonation",
+   regex:/fastag.*(recharge|blocked|kyc|update)|toll.*pay.*link|nhai.*kyc/i,
+   why:"FASTag KYC and recharge happen in your bank or NHAI app. SMS links steal card and UPI details."},
+  {id:"govt_scheme", title:"Government scheme / free money bait", weight:16, type:"Scheme impersonation",
+   regex:/pm (kisan|awas|mudra).*link|free ration|government.*free money|yojana.*apply.*link|scholarship.*fee/i,
+   why:"Government schemes are applied on official .gov.in sites. Links asking fees or OTP are fake scheme scams."},
+  {id:"customer_care", title:"Fake customer care number", weight:16, type:"Customer care fraud",
+   regex:/customer care.*[6-9]\d{9}|helpline number.*whatsapp|support.*anydesk|refund.*customer care/i,
+   why:"Scammers post fake customer care numbers. Use only the number inside the official app or website."},
+  {id:"olx_buyer", title:"OLX / marketplace buyer-seller scam", weight:18, type:"Marketplace fraud",
+   regex:/army officer.*(buy|sell)|i will send.*qr|scan qr.*payment|advance payment.*courier|olx.*upi/i,
+   why:"Marketplace scammers send QR codes and collect requests. Scanning and entering PIN sends your money, it never receives."},
+  {id:"stock_tip", title:"Stock tip / trading group scam", weight:18, type:"Investment scam",
+   regex:/stock tip|trading group|sebi.*guaranteed|ipo allotment.*pay|demat.*profit.*telegram|share market.*daily profit/i,
+   why:"Fake trading groups show edited profits and move victims to fake apps. Check SEBI registration before investing."},
+  {id:"sextortion", title:"Video call / photo blackmail", weight:20, type:"Sextortion",
+   regex:/video call.*recorded|your photo.*viral|pay.*delete.*video|blackmail/i,
+   why:"Do not pay blackmailers. Block, save evidence and report at cybercrime.gov.in or call 1930."},
+  {id:"matrimonial", title:"Matrimonial / romance money request", weight:14, type:"Romance scam",
+   regex:/customs.*gift.*pay|foreign.*gift parcel|send money.*visa|love.*send money/i,
+   why:"Online partners asking customs fees, visa money or gift charges are romance scammers."},
+  {id:"crypto_double", title:"Crypto doubling / giveaway scam", weight:18, type:"Crypto scam",
+   regex:/double.*(btc|bitcoin|crypto|usdt)|crypto giveaway|send.*receive double|elon.*giveaway/i,
+   why:"Nobody doubles crypto. Giveaway posts steal the coins you send."},
+  {id:"bank_employee", title:"Fake bank employee / RBI officer", weight:18, type:"Bank impersonation",
+   regex:/bank (employee|manager|officer) (speaking|calling)|rbi officer|calling from (bank|head office)/i,
+   why:"Real bank staff never ask OTP, PIN, CVV or screen sharing. Hang up and call the number on your card."},
+  {id:"aadhaar_misuse", title:"Aadhaar misuse / SIM issued threat", weight:16, type:"Identity threat",
+   regex:/aadhaar.*(misused|used for|linked to crime)|sim issued.*aadhaar|your aadhaar.*money laundering/i,
+   why:"Aadhaar misuse calls are the start of digital arrest scams. UIDAI and police do not settle cases on calls."},
+  {id:"qr_pay", title:"QR code payment request", weight:14, type:"UPI fraud",
+   regex:/scan (this |the )?qr|qr code.*pay|pay using qr/i,
+   why:"Scanning a QR and entering PIN always SENDS money. Receiving money never needs a QR scan or PIN."},
+  {id:"app_update", title:"Fake app update / APK from message", weight:18, type:"Malware",
+   regex:/update your (bank )?app.*link|new version.*download|app.*expire.*update/i,
+   why:"Update apps only from Play Store or App Store. Update links in messages install spyware."},
   {id:"selected", title:"Unsolicited selection / congratulations", weight:14, type:"Bait",
    regex:/congratulations|you are selected|selected for|shortlisted.*whatsapp|limited seats/i,
    why:"Real companies do not select you on WhatsApp without an interview process. Unsolicited selection is bait."},
@@ -187,6 +263,40 @@ const PATTERNS = [
    why:"Official helplines are on the company website and your card. Numbers inside SMS messages usually belong to scammers."}
 ];
 function defang(s){return s.replace(/https?:\/\//gi,m=>m.replace("http","hxxp")).replace(/\./g,"[.]");}
+
+const BACKEND = "https://alertlens-api.steep-thunder-4680.workers.dev";
+function analyzeLink(raw){
+  let url = raw.startsWith("www.") || raw.startsWith("bit.ly") ? "https://" + raw : raw;
+  let host = "", protocol = "";
+  try { const u = new URL(url); host = u.hostname.toLowerCase(); protocol = u.protocol; }
+  catch(e){ host = raw.toLowerCase(); }
+  const checks = [];
+  const add = (label, bad) => checks.push({label, bad: !!bad});
+  add("Protocol: " + (protocol || "unknown") + (protocol === "http:" ? " - NOT secure" : ""), protocol === "http:");
+  add("Domain: " + defang(host), false);
+  add("Cheap / abused TLD (." + host.split(".").pop() + ")", /\.(xyz|top|click|site|online|info|buzz|live|icu|work|rest)$/.test(host));
+  add("IP address used as website", /^\d+\.\d+\.\d+\.\d+$/.test(host));
+  add("Punycode look-alike domain (xn--)", host.includes("xn--"));
+  add("Too many subdomains (" + Math.max(0, host.split(".").length - 2) + ")", host.split(".").length > 4);
+  add("Brand name hidden in subdomain/path", /(sbi|hdfc|icici|axis|paytm|phonepe|amazon|flipkart|google|microsoft|apple)/.test(url.toLowerCase()) &&
+      !/(sbi\.co\.in|hdfcbank\.com|icicibank\.com|axisbank\.com|paytm\.com|phonepe\.com|amazon\.in|amazon\.com|flipkart\.com|google\.com|microsoft\.com|apple\.com)$/.test(host));
+  add("Suspicious words in link (kyc/verify/login/refund/pay)", /(kyc|verify|login|refund|secure|update|claim|free|offer)/i.test(url));
+  add("Very long link (" + raw.length + " characters)", raw.length > 75);
+  add("@ trick hiding real destination", raw.includes("@"));
+  const risk = checks.filter(c => c.bad).length;
+  return {raw, host, protocol, checks, risk,
+    verdict: risk >= 3 ? "Dangerous link" : risk >= 1 ? "Suspicious link" : "No local link red flag"};
+}
+async function enrichLinks(a){
+  const domains = [...new Set(a.linkReports.map(l => l.host).filter(h => h.includes(".")))];
+  if(!domains.length) return null;
+  const r = await fetch(BACKEND + "/enrich", {method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({iocs:{domains: domains.slice(0,5)}})});
+  if(!r.ok) throw new Error("enrich failed");
+  return r.json();
+}
+
 function analyze(text){
   const clean = String(text||"").trim();
   const flags = PATTERNS.filter(p=>p.regex.test(clean));
@@ -217,7 +327,8 @@ function analyze(text){
     "Never share OTP, PIN or password with anyone, even if they claim to be from the bank.",
     "If the message was unexpected, verify in the official app before acting."
   ];
-  return {version:VERSION, text:clean, flags, score, verdict, links, phones, amounts, types, simple, actions,
+  const linkReports = links.map(analyzeLink);
+  return {version:VERSION, text:clean, flags, score, verdict, links, linkReports, phones, amounts, types, simple, actions,
     breakdown: flags.map(f=>"+"+f.weight+"  "+f.title)};
 }
 function reportSections(a){
@@ -232,6 +343,18 @@ function reportSections(a){
       "Links: "+(a.links.map(defang).join(", ")||"none"),
       "Phone numbers: "+(a.phones.join(", ")||"none"),
       "Amounts mentioned: "+(a.amounts.join(", ")||"none")]},
+    {title:"Link / Website Full Report", lines:a.linkReports.length ?
+      a.linkReports.flatMap(l=>[defang(l.raw)+" - "+l.verdict+" (local risk "+l.risk+")",
+        ...l.checks.map(c=>"  "+(c.bad?"[!] ":"[ok] ")+c.label),
+        "  Cross-check: VirusTotal https://www.virustotal.com/gui/domain/"+l.host,
+        "  Cross-check: urlscan https://urlscan.io/search/#"+l.host+" (live urlscan coming soon)"]) :
+      ["No link found in this message."]},
+    {title:"Cross-Check Before You Trust", lines:[
+      "Paste. Check. Cross-check before you trust.",
+      "Open the official app or type the official website yourself - never the message link.",
+      "Call only the number on your bank card or official website.",
+      "Search the exact message text online before acting.",
+      "Ask family or a friend before paying or sharing OTP."]},
     {title:"What To Do Now", lines:a.actions},
     {title:"If Money Is Lost", lines:[
       "Call 1930 immediately (national cybercrime helpline).",
@@ -389,6 +512,37 @@ if(typeof document!=="undefined"){
     $("deep").innerHTML=reportSections(a).map((s,i)=>
       "<details"+(i<2?" open":"")+"><summary>"+esc(s.title)+"</summary><ul>"+
       s.lines.map(l=>"<li>"+esc(l)+"</li>").join("")+"</ul></details>").join("");
+    $("linkreport").innerHTML = a.linkReports.length ? a.linkReports.map(l =>
+      "<details open><summary>" + esc(defang(l.raw)) + " - " + esc(l.verdict) + "</summary><ul>" +
+      l.checks.map(c => "<li>" + (c.bad ? "⚠️ " : "✅ ") + esc(c.label) + "</li>").join("") +
+      "</ul><p>Cross-check: <a target='_blank' rel='noopener' href='https://www.virustotal.com/gui/domain/" + esc(l.host) + "'>VirusTotal</a> · " +
+      "<a target='_blank' rel='noopener' href='https://urlscan.io/search/#" + esc(l.host) + "'>urlscan</a> · " +
+      "<a target='_blank' rel='noopener' href='https://www.shodan.io/search?query=" + esc(l.host) + "'>Shodan</a></p></details>").join("") +
+      "<div id='liveproviders'><p>Checking live on VirusTotal, Shodan and other platforms...</p></div>"
+      : "<p>No link found in this message.</p>";
+    if(a.linkReports.length){
+      enrichLinks(a).then(data => {
+        window.__scamlensEnrich = data;
+        const byProvider = {};
+        (data.results || []).forEach(r => { (byProvider[r.provider] = byProvider[r.provider] || []).push(r); });
+        const names = ["VirusTotal","Shodan","AbuseIPDB","GreyNoise","MalwareBazaar","NVD"];
+        const el = document.getElementById("liveproviders");
+        if(!el) return;
+        el.innerHTML = "<h3>Live Platform Cross-Check</h3><div class='provider-grid'>" +
+          names.map(name => {
+            const rows = byProvider[name] || [];
+            return "<div class='provider'><strong>" + name + "</strong> " +
+              (rows.length ? "<span class='pill'>Connected</span>" : "<span class='pill soon'>No result for domain</span>") +
+              (rows.length ? "<table>" + rows.map(r => "<tr><td>" + esc(r.indicator) + "</td><td>" +
+                esc(Object.entries(r.fields || {}).map(([k,v]) => k + ": " + v).join(", ")) + "</td></tr>").join("") + "</table>" : "") +
+              "</div>";
+          }).join("") +
+          "<div class='provider'><strong>urlscan</strong> <span class='pill soon'>Coming soon</span><p>Use the urlscan cross-check link above for now.</p></div></div>";
+      }).catch(() => {
+        const el = document.getElementById("liveproviders");
+        if(el) el.innerHTML = "<p>Live platform check could not load. Use the VirusTotal / urlscan / Shodan cross-check links above.</p>";
+      });
+    }
     $("results").style.display="block";
     $("results").scrollIntoView({behavior:"smooth"});
   };
@@ -414,7 +568,7 @@ if(typeof document!=="undefined"){
   if(params.get("demo")==="1"){$("msg").value=SAMPLES.bank;run();}
   if(params.get("q")){$("msg").value=params.get("q");run();}
 }
-if(typeof module!=="undefined")module.exports={analyze,SAMPLES,VERSION,buildPdfBytes,buildDocxBytes,reportSections};
+if(typeof module!=="undefined")module.exports={analyze,analyzeLink,SAMPLES,VERSION,buildPdfBytes,buildDocxBytes,reportSections,PATTERNS};
 </script>
 </body>
 </html>

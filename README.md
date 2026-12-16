@@ -14,7 +14,7 @@ bank impersonation, link). Genuine OTP sample: Looks Safe, 8/100.
 
 ## Features
 - Scam score 0-100 with explainable breakdown - no black box
-- 22 India scam patterns - KYC, courier, electricity, job fee, lottery,
+- 37 India scam patterns - KYC, courier, electricity, job fee, lottery,
   investment, UPI collect, refund, SIM block, family emergency and more
 - Red flags explained in simple words, with a Hinglish verdict line
 - Extracted links (defanged), phone numbers and amounts
