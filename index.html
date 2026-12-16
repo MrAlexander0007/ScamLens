@@ -111,6 +111,22 @@
     <div id="filereport" style="margin-top:14px"></div>
   </div>
 
+  <div class="card">
+    <h2>Forensic Toolkit</h2>
+    <p>Investigation tools in your browser - nothing uploaded. Paste text, headers or encoded data,
+    or use the file upload above and run forensic extraction on it.</p>
+    <textarea id="forensicinput" placeholder="Paste email headers, encoded text, logs or any suspicious text..."></textarea>
+    <br>
+    <button class="ghost" data-forensic="ioc">Extract IOCs</button>
+    <button class="ghost" data-forensic="headers">Analyze Email Headers</button>
+    <button class="ghost" data-forensic="b64">Decode Base64</button>
+    <button class="ghost" data-forensic="url">URL Decode</button>
+    <button class="ghost" data-forensic="defang">Defang / Refang</button>
+    <button class="ghost" data-forensic="hash">SHA-256 of Text</button>
+    <button class="ghost" data-forensic="file">Forensic Extract Uploaded File</button>
+    <div id="forensicout" style="margin-top:12px"></div>
+  </div>
+
   <div id="results" style="display:none">
     <div class="card">
       <span class="badge" id="badge"></span>
@@ -152,7 +168,7 @@
 </div>
 
 <script>
-const VERSION = "1.2.0";
+const VERSION = "1.3.0";
 const SAMPLES = {
   bank: "Dear Customer, your SBI account will be BLOCKED today. KYC expired. Update immediately at http://sbi-kyc-verify.xyz/login and share OTP to avoid account freeze. -SBI Bank",
   courier: "Your parcel is held at customs. Pay Rs 49 clearance fee now: bit.ly/parcel-pay49 else parcel returned in 2 hours. FedEx Team",
@@ -595,6 +611,63 @@ async function enrichHash(hash){
   return r.json();
 }
 
+
+function extractIocs(text){
+  const uniq=a=>[...new Set(a||[])];
+  return {
+    ips:uniq(text.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g)),
+    domains:uniq(text.match(/\b[a-z0-9-]+\.(?:com|in|net|org|xyz|top|site|online|info|io|co|live|click|buzz)\b/gi)),
+    urls:uniq(text.match(/https?:\/\/[^\s"'<>]+/gi)),
+    emails:uniq(text.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi)),
+    hashes:uniq(text.match(/\b[a-f0-9]{32}\b|\b[a-f0-9]{40}\b|\b[a-f0-9]{64}\b/gi)),
+    phones:uniq(text.match(/\b[6-9]\d{9}\b/g)),
+    upi:uniq(text.match(/\b[a-z0-9._-]{2,}@[a-z]{2,}\b/gi)).filter(v=>!v.includes("."))
+  };
+}
+function analyzeHeaders(text){
+  const get=name=>{const m=text.match(new RegExp("^"+name+":\\s*(.+)$","im"));return m?m[1].trim():"not found";};
+  const auth=get("Authentication-Results");
+  const checks=[
+    ["From",get("From")],["Reply-To",get("Reply-To")],["Return-Path",get("Return-Path")],
+    ["Subject",get("Subject")],["Date",get("Date")],["Message-ID",get("Message-ID")],
+    ["SPF",/spf=pass/i.test(auth)?"PASS":/spf=(fail|softfail)/i.test(auth)?"FAIL - spoof risk":"not found"],
+    ["DKIM",/dkim=pass/i.test(auth)?"PASS":/dkim=fail/i.test(auth)?"FAIL - spoof risk":"not found"],
+    ["DMARC",/dmarc=pass/i.test(auth)?"PASS":/dmarc=fail/i.test(auth)?"FAIL - spoof risk":"not found"],
+    ["Received hops",String((text.match(/^Received:/gim)||[]).length)],
+    ["Originating IP",get("X-Originating-IP")]
+  ];
+  const fromDomain=(get("From").match(/@([a-z0-9.-]+)/i)||[])[1]||"";
+  const replyDomain=(get("Reply-To").match(/@([a-z0-9.-]+)/i)||[])[1]||"";
+  if(fromDomain&&replyDomain&&fromDomain!==replyDomain)
+    checks.push(["WARNING","Reply-To domain differs from From domain - classic phishing"]);
+  return checks;
+}
+function pdfMetadata(bytes){
+  const text=new TextDecoder("latin1").decode(bytes.slice(0,Math.min(bytes.length,2000000)));
+  const fields=["Title","Author","Creator","Producer","CreationDate","ModDate","Subject","Keywords"];
+  return fields.map(f=>{
+    const m=text.match(new RegExp("/"+f+"\\s*\\(([^)]*)\\)"));
+    return [f,m?m[1]:"not found"];
+  }).filter(([,v])=>v!=="not found");
+}
+function imageSize(bytes){
+  if(bytes[0]===0x89&&bytes[1]===0x50){
+    const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    return v.getUint32(16)+" x "+v.getUint32(20)+" px (PNG)";
+  }
+  return "not a PNG";
+}
+async function forensicFile(file){
+  const buffer=await file.arrayBuffer();const bytes=new Uint8Array(buffer);
+  const strings=extractStrings(bytes.slice(0,Math.min(bytes.length,4000000)),6);
+  const interesting=strings.filter(s=>/https?:|www\.|@|password|token|api[_-]?key|android\.permission|powershell|cmd\.exe|\.exe|\.apk|\.dll/i.test(s)).slice(0,40);
+  const hex=[...bytes.slice(0,256)].map(b=>b.toString(16).padStart(2,"0")).join(" ");
+  const meta=magicType(bytes).startsWith("PDF")?pdfMetadata(bytes):[];
+  return {name:file.name,size:file.size,magic:magicType(bytes),hash:await sha256Hex(buffer),
+    stringCount:strings.length,interesting,hex,meta,image:imageSize(bytes),
+    entries:magicType(bytes).startsWith("ZIP")?zipEntries(bytes).slice(0,60):[]};
+}
+
 if(typeof document!=="undefined"){
   const $=id=>document.getElementById(id);
   const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -722,11 +795,42 @@ if(typeof document!=="undefined"){
       });
     }catch(e){$("filereport").innerHTML="<p>Could not read this file. Try again.</p>";}
   };
+
+  document.querySelectorAll("[data-forensic]").forEach(btn=>btn.onclick=async()=>{
+    const mode=btn.dataset.forensic;const input=$("forensicinput").value;
+    const out=$("forensicout");
+    const show=(title,lines)=>{out.innerHTML="<details open><summary>"+esc(title)+"</summary><ul>"+
+      lines.map(l=>"<li>"+esc(l)+"</li>").join("")+"</ul></details>";};
+    try{
+      if(mode==="ioc"){const i=extractIocs(input);
+        show("Extracted IOCs",Object.entries(i).map(([k,v])=>k+": "+(v.length?v.map(defang).join(", "):"none")));}
+      else if(mode==="headers"){show("Email Header Analysis",analyzeHeaders(input).map(([k,v])=>k+": "+v));}
+      else if(mode==="b64"){show("Base64 Decoded",[atob(input.trim().replace(/\s/g,""))]);}
+      else if(mode==="url"){show("URL Decoded",[decodeURIComponent(input.trim())]);}
+      else if(mode==="defang"){const isDefanged=input.includes("[.]")||input.includes("hxxp");
+        show(isDefanged?"Refanged (careful - live links)":"Defanged (safe to share)",
+          [isDefanged?input.replace(/\[\.\]/g,".").replace(/hxxp/gi,"http"):defang(input)]);}
+      else if(mode==="hash"){show("SHA-256",[await sha256Hex(new TextEncoder().encode(input).buffer)]);}
+      else if(mode==="file"){
+        const file=$("fileinput").files[0];
+        if(!file){out.innerHTML="<p>Upload a file above first, then run forensic extract.</p>";return;}
+        out.innerHTML="<p>Extracting forensic artefacts locally...</p>";
+        const f=await forensicFile(file);
+        show("Forensic Extract - "+f.name,[
+          "Real type: "+f.magic,"Size: "+Math.round(f.size/1024)+" KB","SHA-256: "+f.hash,
+          "Image: "+f.image,"Strings found: "+f.stringCount,
+          ...(f.meta.length?f.meta.map(([k,v])=>"Metadata "+k+": "+v):[]),
+          ...(f.entries.length?["Contents: "+f.entries.join(", ")]:[]),
+          "Interesting strings:",...f.interesting.map(s=>"  "+defang(s)),
+          "Hex (first 256 bytes): "+f.hex]);
+      }
+    }catch(e){out.innerHTML="<p>Could not process this input. Check the format and try again.</p>";}
+  });
   const params=new URLSearchParams(location.search);
   if(params.get("demo")==="1"){$("msg").value=SAMPLES.bank;run();}
   if(params.get("q")){$("msg").value=params.get("q");run();}
 }
-if(typeof module!=="undefined")module.exports={analyze,analyzeLink,analyzeFile,magicType,zipEntries,SAMPLES,VERSION,buildPdfBytes,buildDocxBytes,reportSections,PATTERNS};
+if(typeof module!=="undefined")module.exports={analyze,analyzeLink,analyzeFile,extractIocs,analyzeHeaders,forensicFile,magicType,zipEntries,SAMPLES,VERSION,buildPdfBytes,buildDocxBytes,reportSections,PATTERNS};
 </script>
 </body>
 </html>
