@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 48 48%27%3E%3Ccircle cx=%2724%27 cy=%2724%27 r=%2717%27 fill=%27none%27 stroke=%27%23f59e0b%27 stroke-width=%274%27/%3E%3Ccircle cx=%2724%27 cy=%2724%27 r=%276%27 fill=%27%23f59e0b%27/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScamLens - SMS and WhatsApp Scam Checker</title>
+<meta name="description" content="Paste any SMS, WhatsApp or email message. ScamLens checks if it is a scam, explains red flags in simple words, and gives a PDF report. Free, created by Alexander.">
+<meta property="og:title" content="ScamLens - Is this message a scam?">
+<meta property="og:description" content="Paste any SMS or WhatsApp message. Get a scam score, red flags in simple words, and what to do next. Free.">
+<meta property="og:type" content="website">
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    background:radial-gradient(900px 500px at 20% -10%,#4a2f0a 0,transparent 60%),radial-gradient(800px 450px at 90% 0,#123a5f 0,transparent 55%),#0b1220;color:#e5eefc}
+  .wrap{max-width:980px;margin:0 auto;padding:0 18px 48px}
+  .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:12px 4px;background:rgba(11,18,32,.9);backdrop-filter:blur(10px);border-bottom:1px solid #3a2c12;margin-bottom:22px}
+  .brand{display:flex;align-items:center;gap:11px;font-size:22px;font-weight:800;color:#e5eefc;text-decoration:none}
+  .brand .lens{color:#f59e0b} .navlinks{display:flex;gap:16px;flex-wrap:wrap}
+  .navlinks a{color:#cbd5e1;text-decoration:none;font-weight:600;font-size:14.5px}.navlinks a:hover{color:#f59e0b}
+  h1{font-size:52px;margin:8px 0 6px;letter-spacing:-.02em} h1 span{color:#f59e0b}
+  .sub{color:#a8c3e0;font-size:17px;line-height:1.55;max-width:760px}
+  .privacy{color:#86efac;font-weight:600;margin:12px 0}
+  .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px;margin:18px 0}
+  .feature{background:#101c33;border:1px solid #27405f;border-radius:14px;padding:14px;box-shadow:0 10px 24px rgba(0,0,0,.28)}
+  .card{background:#101c33;border:1px solid #27405f;border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 14px 34px rgba(0,0,0,.35);scroll-margin-top:84px}
+  textarea{width:100%;min-height:150px;background:#0b1220;color:#e5eefc;border:1px solid #27405f;border-radius:12px;padding:14px;font-size:15.5px}
+  button{border:0;border-radius:11px;padding:12px 18px;font-weight:800;cursor:pointer;margin:6px 6px 6px 0;font-size:15px;transition:transform .12s}
+  button:hover{transform:translateY(-1px)}
+  .primary{background:linear-gradient(135deg,#f59e0b,#f97316);color:#1a1002;box-shadow:0 8px 20px rgba(245,158,11,.3)}
+  .ghost{background:#16263f;color:#dbeafe;border:1px solid #2b4a73}
+  .badge{display:inline-block;padding:12px 20px;border-radius:999px;font-size:20px;font-weight:900;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+  .bar{height:14px;background:#16263f;border-radius:999px;overflow:hidden;margin:14px 0}
+  .fill{height:100%;border-radius:999px}
+  li{margin:7px 0;line-height:1.5} a{color:#7dd3fc}
+  details{background:#0d1730;border:1px solid #27405f;border-radius:12px;padding:12px 16px;margin:10px 0}
+  summary{cursor:pointer;font-weight:800;color:#fbbf24}
+  footer{border-top:1px solid #27405f;padding-top:16px;color:#94a3b8;text-align:center}
+  .samplebtns button{font-size:13.5px;padding:9px 13px}
+  @media(max-width:700px){h1{font-size:38px}.navlinks{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="topbar">
+    <a class="brand" href="./"><svg width="38" height="38" viewBox="0 0 48 48" aria-label="ScamLens logo"><circle cx="24" cy="24" r="17" fill="none" stroke="#f59e0b" stroke-width="4"/><circle cx="24" cy="24" r="6" fill="#f59e0b"/><path d="M24 2v8M24 38v8M2 24h8M38 24h8" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/></svg><span><span>Scam</span><span class="lens">Lens</span></span></a>
+    <div class="navlinks">
+      <a href="?demo=1">Live Demo</a>
+      <a href="https://mralexander0007.github.io/AlertLens/">AlertLens</a>
+      <a href="https://github.com/MrAlexander0007/ScamLens" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </nav>
+
+  <h1>Scam<span>Lens</span></h1>
+  <div class="sub">Got a suspicious SMS, WhatsApp or email? Paste it here. ScamLens tells you
+  in simple words if it looks like a scam, why, and exactly what to do next.</div>
+  <div class="privacy">Private by design - your message is checked inside your browser. Nothing is uploaded.</div>
+  <div>
+    <a href="?demo=1"><button class="primary">▶ Live Demo</button></a>
+    <a href="https://github.com/MrAlexander0007/ScamLens" target="_blank" rel="noopener"><button class="ghost">★ Star on GitHub</button></a>
+    <a href="https://buymeacoffee.com/mralexander" target="_blank" rel="noopener"><button class="ghost">☕ Support</button></a>
+  </div>
+
+  <div class="features">
+    <div class="feature"><strong>Scam Score 0-100</strong><br>Every point explained. No black box.</div>
+    <div class="feature"><strong>India Scam Patterns</strong><br>KYC, courier, electricity, job, lottery, UPI and more.</div>
+    <div class="feature"><strong>Simple Explanation</strong><br>Red flags in plain words anyone can understand.</div>
+    <div class="feature"><strong>PDF / DOCX Report</strong><br>Designed report with logo and watermark to share.</div>
+  </div>
+
+  <div class="card">
+    <h2>Paste the message</h2>
+    <div class="samplebtns">
+      <button class="ghost" data-sample="bank">Sample: Bank KYC scam</button>
+      <button class="ghost" data-sample="courier">Sample: Courier scam</button>
+      <button class="ghost" data-sample="job">Sample: Job scam</button>
+      <button class="ghost" data-sample="genuine">Sample: Genuine OTP</button>
+    </div>
+    <textarea id="msg" placeholder="Paste SMS / WhatsApp / email text here..."></textarea>
+    <br>
+    <button class="primary" id="check">🔍 Check This Message</button>
+    <button class="ghost" id="clear">Clear</button>
+  </div>
+
+  <div id="results" style="display:none">
+    <div class="card">
+      <span class="badge" id="badge"></span>
+      <div class="bar"><div class="fill" id="fill"></div></div>
+      <p id="verdictline" style="font-size:17px;line-height:1.6"></p>
+      <h3>Why this score</h3>
+      <ul id="breakdown"></ul>
+    </div>
+    <div class="card"><h2>Red Flags Found</h2><div id="flags"></div></div>
+    <div class="card"><h2>What To Do Now</h2><ol id="actions"></ol></div>
+    <div class="card">
+      <h2>Download Full Report</h2>
+      <button class="primary" id="downloadpdf">⬇ Download PDF Report</button>
+      <button class="primary" id="downloaddocx">⬇ Download DOCX Report</button>
+      <button class="ghost" id="copywarn">Copy WhatsApp Warning</button>
+      <span id="shared"></span>
+    </div>
+    <div class="card"><h2>Deep Analysis</h2><div id="deep"></div></div>
+  </div>
+
+  <footer>
+    <svg width="34" height="34" viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="none" stroke="#f59e0b" stroke-width="4"/><circle cx="24" cy="24" r="6" fill="#f59e0b"/></svg><br>
+    Created by Alexander - Cyber Security Engineer, Bug Bounty Hunter, SOC Analyst<br>
+    Sister tool: <a href="https://mralexander0007.github.io/AlertLens/">AlertLens</a> - SOC alert triage.
+    If money is lost, call <strong>1930</strong> and report at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in</a> immediately.
+  </footer>
+</div>
+
+<script>
+const VERSION = "1.0.0";
+const SAMPLES = {
+  bank: "Dear Customer, your SBI account will be BLOCKED today. KYC expired. Update immediately at http://sbi-kyc-verify.xyz/login and share OTP to avoid account freeze. -SBI Bank",
+  courier: "Your parcel is held at customs. Pay Rs 49 clearance fee now: bit.ly/parcel-pay49 else parcel returned in 2 hours. FedEx Team",
+  job: "Congratulations! You are selected for work from home job. Earn Rs 5000 per day. Pay registration fee Rs 999 via UPI to start. Limited seats, apply now on WhatsApp.",
+  genuine: "123456 is your OTP for login. Do not share it with anyone. It is valid for 10 minutes. -Team HDFC Bank"
+};
+const PATTERNS = [
+  {id:"otp_ask", title:"Asks for OTP / PIN / password", weight:26, type:"Credential theft",
+   regex:/share (the |your )?otp|send (the |your )?otp|tell (me |us )?(the )?otp|enter your (pin|password|cvv)|share your (pin|password|cvv)/i,
+   why:"No bank, company or officer ever needs your OTP, PIN, password or CVV. Anyone asking is a thief."},
+  {id:"kyc", title:"KYC / account block threat", weight:20, type:"Bank impersonation",
+   regex:/kyc (expired|update|pending|verify)|account (will be )?(blocked|frozen|suspended|closed)|update your kyc/i,
+   why:"Banks do not block accounts through SMS links. KYC updates happen in the bank app or branch, never via a random link."},
+  {id:"urgency", title:"Extreme urgency / deadline pressure", weight:12, type:"Pressure tactic",
+   regex:/immediately|within \d+ (hours|minutes)|today itself|last chance|act now|expire[sd]? (today|in)|urgent/i,
+   why:"Scammers create panic so you act before thinking. Real organisations give you time and official channels."},
+  {id:"shortlink", title:"Shortened / hidden link", weight:14, type:"Malicious link",
+   regex:/bit\.ly|tinyurl|t\.co\/|goo\.gl|rb\.gy|cutt\.ly|shorturl/i,
+   why:"Short links hide the real destination. Banks and government sites never send bit.ly style links for payments or KYC."},
+  {id:"lookalike", title:"Look-alike / unofficial domain", weight:20, type:"Phishing site",
+   regex:/https?:\/\/[^\s]*(kyc|verify|secure|login|update|bank|pay|refund|parcel|courier)[^\s]*\.(xyz|top|click|site|online|info|buzz|live|icu)/i,
+   why:"The link uses a cheap domain like .xyz or .top with words like verify/login. Real bank sites use their official .com or .in domain."},
+  {id:"apk", title:"Asks to install an app / APK", weight:24, type:"Malware",
+   regex:/download (the |this )?app|install (the |this )?(app|apk)|\.apk\b|anydesk|teamviewer|screen share/i,
+   why:"Installing an unknown app or screen-sharing app gives the scammer full control of your phone and bank apps."},
+  {id:"courier", title:"Courier / parcel fee scam", weight:18, type:"Courier impersonation",
+   regex:/parcel (is )?(held|stuck|returned)|customs (fee|clearance)|delivery (fee|charge) (pay|pending)|courier.*pay/i,
+   why:"Courier companies do not collect small clearance fees through random links. This is a very common India scam."},
+  {id:"electricity", title:"Electricity bill disconnection threat", weight:18, type:"Utility impersonation",
+   regex:/electricity (bill|connection).*(disconnect|cut|pending)|power (will be )?(cut|disconnected)|bill not updated/i,
+   why:"Electricity boards send bills through official channels. Disconnection threats with a payment link or phone number are scams."},
+  {id:"lottery", title:"Lottery / prize / lucky draw", weight:18, type:"Prize scam",
+   regex:/you (have )?won|lottery|lucky draw|prize money|claim your (prize|reward|gift)|kbc|winner/i,
+   why:"You cannot win a lottery you never entered. Prize messages always ask for a fee or bank details next."},
+  {id:"jobfee", title:"Job offer asking for money", weight:20, type:"Job scam",
+   regex:/(registration|joining|training|security) fee|pay.*to (start|join|apply)|earn rs\.? ?\d+ per day|work from home.*earn/i,
+   why:"Real employers pay you, they never charge a registration or training fee before joining. Daily-income promises are bait."},
+  {id:"investment", title:"Guaranteed investment returns", weight:18, type:"Investment scam",
+   regex:/guaranteed (return|profit|income)|double your money|\d+% (daily|weekly|monthly) (return|profit)|crypto.*profit|trading.*guaranteed/i,
+   why:"No investment guarantees fixed daily or monthly returns. SEBI-registered advisors never promise this on WhatsApp or Telegram."},
+  {id:"upi_collect", title:"UPI collect / pay to receive money", weight:20, type:"UPI fraud",
+   regex:/collect request|accept.*to receive|enter (your )?upi pin to (receive|claim)|scan.*to receive|pay.*to receive/i,
+   why:"You never enter a UPI PIN to RECEIVE money. PIN is only for sending. A collect request takes money from you."},
+  {id:"refund", title:"Refund / cashback bait", weight:14, type:"Refund scam",
+   regex:/refund (is )?(pending|approved|waiting)|cashback.*claim|claim your refund|refund.*link/i,
+   why:"Refunds go back to the original payment method automatically. They never need a link, OTP or UPI PIN."},
+  {id:"impersonate", title:"Impersonates bank / government / police", weight:14, type:"Impersonation",
+   regex:/\b(sbi|hdfc|icici|axis|pnb|bob|paytm|phonepe|gpay|google pay|amazon|flipkart|fedex|dhl|india post|rbi|income tax|police|cbi|customs)\b/i,
+   why:"Big brand and government names are used to gain trust. Always verify through the official app or number on your card."},
+  {id:"personal_data", title:"Asks for personal / bank details", weight:16, type:"Data theft",
+   regex:/send your (aadhaar|pan|account number|card number|bank details)|share your (aadhaar|pan|account|card)|verify your (aadhaar|pan|account)/i,
+   why:"Aadhaar, PAN, card and account details shared on chat are used for loans and fraud in your name."},
+  {id:"loan", title:"Instant loan without documents", weight:14, type:"Loan scam",
+   regex:/instant loan|loan approved|no documents.*loan|pre-approved loan.*link|loan.*processing fee/i,
+   why:"Instant loans on WhatsApp/SMS links charge advance fees or steal documents. Use only RBI-registered lenders."},
+  {id:"sim", title:"SIM / mobile number block threat", weight:16, type:"Telecom impersonation",
+   regex:/sim (will be )?(blocked|deactivated)|mobile number.*(blocked|disconnect)|trai.*disconnect/i,
+   why:"TRAI and telecom companies do not disconnect numbers through SMS links or IVR calls asking for details."},
+  {id:"family_emergency", title:"Family emergency / relative in trouble", weight:16, type:"Emotional scam",
+   regex:/mom|dad|beta|i am in (trouble|hospital|police)|new number.*send money|urgent.*send money/i,
+   why:"Scammers pretend to be a son, daughter or relative with a new number. Always call the known number first."},
+  {id:"free_gift", title:"Free gift / free recharge bait", weight:10, type:"Bait",
+   regex:/free (recharge|gift|iphone|mobile|data)|100% free|free.*claim now/i,
+   why:"Free gifts are bait to steal details or install malware. Nothing valuable is free through a random message."},
+  {id:"selected", title:"Unsolicited selection / congratulations", weight:14, type:"Bait",
+   regex:/congratulations|you are selected|selected for|shortlisted.*whatsapp|limited seats/i,
+   why:"Real companies do not select you on WhatsApp without an interview process. Unsolicited selection is bait."},
+  {id:"link_any", title:"Contains a link", weight:6, type:"Link",
+   regex:/https?:\/\/|www\.[a-z0-9-]+\.[a-z]{2,}/i,
+   why:"Links in unexpected messages are the main delivery method for phishing. Check the domain carefully before tapping."},
+  {id:"phone_ask", title:"Asks to call an unknown number", weight:8, type:"Phone fraud",
+   regex:/call (us |now |immediately )?(on )?[6-9]\d{9}|contact.*[6-9]\d{9}|helpline.*[6-9]\d{9}/i,
+   why:"Official helplines are on the company website and your card. Numbers inside SMS messages usually belong to scammers."}
+];
+function defang(s){return s.replace(/https?:\/\//gi,m=>m.replace("http","hxxp")).replace(/\./g,"[.]");}
+function analyze(text){
+  const clean = String(text||"").trim();
+  const flags = PATTERNS.filter(p=>p.regex.test(clean));
+  let score = Math.min(100, flags.reduce((n,f)=>n+f.weight,0));
+  const genuineOtp = /is your otp|your otp is|otp for/i.test(clean) &&
+    /do not share|never share/i.test(clean) && !/https?:\/\//i.test(clean);
+  if(genuineOtp && score>0){ score = Math.min(score,8); }
+  const verdict = score>=60 ? "SCAM - Do Not Respond" : score>=35 ? "Highly Suspicious" :
+    score>=15 ? "Suspicious - Verify First" : "Looks Safe";
+  const links = [...new Set(clean.match(/https?:\/\/[^\s]+|www\.[^\s]+|bit\.ly\/[^\s]+/gi)||[])];
+  const phones = [...new Set(clean.match(/\b[6-9]\d{9}\b/g)||[])];
+  const amounts = [...new Set(clean.match(/(?:rs\.?|₹|inr)\s?[\d,]+/gi)||[])];
+  const types = [...new Set(flags.map(f=>f.type))];
+  const simple = score>=60 ? "Ye message scam lag raha hai. Link par click mat karo, OTP mat do, paisa mat bhejo."
+    : score>=35 ? "Ye message bahut suspicious hai. Pehle official app ya number se verify karo."
+    : score>=15 ? "Kuch red flags hain. Verify kiye bina koi action mat lo."
+    : "Is message me scam ke signs nahi mile. Phir bhi OTP kabhi kisi ko mat do.";
+  const actions = score>=15 ? [
+    "Do NOT click any link in this message.",
+    "Do NOT share OTP, PIN, password, CVV, Aadhaar or card details with anyone.",
+    "Do NOT pay any fee, and never enter UPI PIN to receive money.",
+    "Verify through the official app or the number printed on your bank card - not numbers in the message.",
+    "Block and report the sender. On WhatsApp use Report; for SMS forward to 1909.",
+    "If money is already lost, call 1930 immediately and report at cybercrime.gov.in - first hour matters most.",
+    "Warn family members, especially elders, by forwarding the warning below."
+  ] : [
+    "No strong scam signs found, but stay alert.",
+    "Never share OTP, PIN or password with anyone, even if they claim to be from the bank.",
+    "If the message was unexpected, verify in the official app before acting."
+  ];
+  return {version:VERSION, text:clean, flags, score, verdict, links, phones, amounts, types, simple, actions,
+    breakdown: flags.map(f=>"+"+f.weight+"  "+f.title)};
+}
+function reportSections(a){
+  return [
+    {title:"Verdict", lines:["Verdict: "+a.verdict, "Scam score: "+a.score+"/100",
+      "Simple words: "+a.simple, "Scam types detected: "+(a.types.join(", ")||"none")]},
+    {title:"The Message Checked", lines:a.text.split("\n")},
+    {title:"Red Flags and Why They Matter", lines:a.flags.length ?
+      a.flags.flatMap(f=>[f.title+" (+"+f.weight+", "+f.type+")","  Why: "+f.why]) :
+      ["No known scam pattern matched. This is not a guarantee of safety."]},
+    {title:"Extracted Details", lines:[
+      "Links: "+(a.links.map(defang).join(", ")||"none"),
+      "Phone numbers: "+(a.phones.join(", ")||"none"),
+      "Amounts mentioned: "+(a.amounts.join(", ")||"none")]},
+    {title:"What To Do Now", lines:a.actions},
+    {title:"If Money Is Lost", lines:[
+      "Call 1930 immediately (national cybercrime helpline).",
+      "Report at cybercrime.gov.in with transaction details and screenshots.",
+      "Call your bank and ask to freeze the account / raise a dispute.",
+      "Keep screenshots of the message, number, links and payment proof."]},
+    {title:"Golden Rules", lines:[
+      "OTP, PIN, password, CVV - never share with anyone.",
+      "UPI PIN is only for sending money, never for receiving.",
+      "Banks and government never ask for KYC or fees through SMS links.",
+      "Urgency is the scammer's weapon. Pause, verify, then act."]}
+  ];
+}
+function wrapLine(line,width){const out=[];let s=String(line);
+  while(s.length>width){let cut=s.lastIndexOf(" ",width);if(cut<20)cut=width;
+    out.push(s.slice(0,cut));s="  "+s.slice(cut).trimStart();}
+  out.push(s);return out;}
+function buildPdfBytes(a){
+  const esc=s=>String(s).replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)").replace(/[^\x20-\x7E]/g,"-");
+  const color=a.score>=60?"0.85 0.15 0.15":a.score>=35?"0.95 0.45 0.10":a.score>=15?"0.95 0.75 0.10":"0.20 0.70 0.35";
+  const flow=[];
+  for(const s of reportSections(a)){flow.push({type:"h",text:s.title});
+    for(const l of s.lines) wrapLine(l,98).forEach((w,i)=>flow.push({type:i===0&&!/^\s/.test(l)?"bullet":"text",text:w}));
+    flow.push({type:"gap",text:""});}
+  const pages=[];let page=[],y=642;
+  for(const item of flow){const h=item.type==="h"?30:item.type==="gap"?10:15;
+    if(y-h<56){pages.push(page);page=[];y=760;} page.push({...item,y});y-=h;}
+  pages.push(page);
+  const circle=(cx,cy,r,op)=>{const k=0.5523*r;
+    return (cx+r)+" "+cy+" m "+(cx+r)+" "+(cy+k)+" "+(cx+k)+" "+(cy+r)+" "+cx+" "+(cy+r)+" c "+
+    (cx-k)+" "+(cy+r)+" "+(cx-r)+" "+(cy+k)+" "+(cx-r)+" "+cy+" c "+
+    (cx-r)+" "+(cy-k)+" "+(cx-k)+" "+(cy-r)+" "+cx+" "+(cy-r)+" c "+
+    (cx+k)+" "+(cy-r)+" "+(cx+r)+" "+(cy-k)+" "+(cx+r)+" "+cy+" c "+op+"\n";};
+  const header=first=>{
+    let c="q 0.96 0.93 0.86 rg BT /F2 54 Tf 0.707 0.707 -0.707 0.707 120 300 Tm (ScamLens) Tj ET Q\n";
+    if(first){
+      c+="0.10 0.07 0.03 rg 0 742 595 100 re f\n0.96 0.62 0.04 rg 0 738 595 4 re f\n";
+      c+="0.96 0.62 0.04 RG 3 w "+circle(78,792,22,"S");
+      c+="0.96 0.62 0.04 rg "+circle(78,792,7,"f");
+      c+="BT /F2 30 Tf 1 1 1 rg 112 782 Td (Scam) Tj 0.96 0.62 0.04 rg (Lens) Tj ET\n";
+      c+="BT /F1 12 Tf 0.85 0.78 0.65 rg 112 760 Td (SMS and WhatsApp Scam Checker - Report) Tj ET\n";
+      c+="BT /F1 10 Tf 0.85 0.78 0.65 rg 400 782 Td (Created by Alexander) Tj ET\n";
+      c+="BT /F1 9 Tf 0.85 0.78 0.65 rg 400 764 Td ("+esc(new Date().toISOString().slice(0,10))+") Tj ET\n";
+      c+=color+" rg 42 668 330 46 re f\n";
+      c+="BT /F2 17 Tf 1 1 1 rg 58 683 Td ("+esc(a.verdict+"  "+a.score+"/100")+") Tj ET\n";
+      c+="BT /F1 10.5 Tf 0.15 0.20 0.30 rg 388 690 Td ("+esc("Red flags: "+a.flags.length)+") Tj ET\n";
+      c+="BT /F1 10 Tf 0.35 0.42 0.55 rg 388 672 Td ("+esc(a.types.slice(0,2).join(", ")||"No scam type")+") Tj ET\n";
+    }else{
+      c+="0.10 0.07 0.03 rg 0 806 595 36 re f\n";
+      c+="BT /F2 13 Tf 1 1 1 rg 42 818 Td (ScamLens) Tj 0.96 0.62 0.04 rg ( - Scam Report) Tj ET\n";
+      c+="BT /F1 9 Tf 0.85 0.78 0.65 rg 430 818 Td ("+esc(a.verdict+" "+a.score+"/100")+") Tj ET\n";
+    }
+    return c;};
+  const footer=n=>"0.85 0.89 0.95 RG 0.7 w 42 44 m 553 44 l S\n"+
+    "BT /F1 8.5 Tf 0.45 0.52 0.65 rg 42 30 Td (ScamLens by Alexander - mralexander0007.github.io/ScamLens) Tj ET\n"+
+    "BT /F1 8.5 Tf 0.45 0.52 0.65 rg 500 30 Td (Page "+n+" of "+pages.length+") Tj ET\n";
+  const contents=pages.map((items,pi)=>{
+    let c=header(pi===0);
+    for(const it of items){
+      if(it.type==="h"){
+        c+="0.16 0.11 0.04 rg 42 "+(it.y-6)+" 511 22 re f\n";
+        c+="0.96 0.62 0.04 rg 42 "+(it.y-6)+" 5 22 re f\n";
+        c+="BT /F2 12.5 Tf 1 1 1 rg 58 "+it.y+" Td ("+esc(it.text)+") Tj ET\n";
+      }else if(it.type==="bullet"){
+        c+="0.96 0.62 0.04 rg "+circle(48,it.y+3,2.2,"f");
+        c+="BT /F1 10 Tf 0.12 0.17 0.27 rg 58 "+it.y+" Td ("+esc(it.text)+") Tj ET\n";
+      }else if(it.type==="text"){
+        c+="BT /F1 10 Tf 0.12 0.17 0.27 rg 58 "+it.y+" Td ("+esc(it.text)+") Tj ET\n";
+      }
+    }
+    return c+footer(pi+1);});
+  const objs=[];const pageIds=pages.map((_,i)=>5+i*2);
+  objs[1]="<< /Type /Catalog /Pages 2 0 R >>";
+  objs[2]="<< /Type /Pages /Kids ["+pageIds.map(id=>id+" 0 R").join(" ")+"] /Count "+pages.length+" >>";
+  objs[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
+  objs[4]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>";
+  pages.forEach((_,i)=>{
+    objs[5+i*2]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents "+(6+i*2)+
+      " 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>";
+    objs[6+i*2]="<< /Length "+contents[i].length+" >>\nstream\n"+contents[i]+"\nendstream";});
+  let pdf="%PDF-1.4\n";const offsets=[0];
+  for(let i=1;i<objs.length;i++){offsets[i]=pdf.length;pdf+=i+" 0 obj\n"+objs[i]+"\nendobj\n";}
+  const xref=pdf.length;
+  pdf+="xref\n0 "+objs.length+"\n0000000000 65535 f \n"+
+    offsets.slice(1).map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+
+    "trailer\n<< /Size "+objs.length+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+  return new TextEncoder().encode(pdf);
+}
+const CRC_TABLE=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;
+  for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(bytes){let c=0xFFFFFFFF;for(const b of bytes)c=CRC_TABLE[(c^b)&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipStore(files){
+  const enc=new TextEncoder(),chunks=[],central=[];let offset=0;
+  const u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>24)&255];
+  for(const [name,text] of files){
+    const nameB=enc.encode(name),data=enc.encode(text),crc=crc32(data);
+    const local=new Uint8Array([0x50,0x4B,3,4,20,0,0,0,0,0,0,0,0,0,...u32(crc),
+      ...u32(data.length),...u32(data.length),...u16(nameB.length),0,0]);
+    chunks.push(local,nameB,data);
+    central.push(new Uint8Array([0x50,0x4B,1,2,20,0,20,0,0,0,0,0,0,0,0,0,...u32(crc),
+      ...u32(data.length),...u32(data.length),...u16(nameB.length),0,0,0,0,0,0,0,0,...u32(0),...u32(offset)]),nameB);
+    offset+=local.length+nameB.length+data.length;}
+  const centralSize=central.reduce((n,c)=>n+c.length,0);
+  const end=new Uint8Array([0x50,0x4B,5,6,0,0,0,0,...u16(files.length),...u16(files.length),
+    ...u32(centralSize),...u32(offset),0,0]);
+  const all=[...chunks,...central,end];
+  const out=new Uint8Array(all.reduce((n,c)=>n+c.length,0));let pos=0;
+  for(const c of all){out.set(c,pos);pos+=c.length;}
+  return out;
+}
+function buildDocxBytes(a){
+  const xesc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const para=(text,style)=>"<w:p>"+(style?'<w:pPr><w:pStyle w:val="'+style+'"/></w:pPr>':"")+
+    '<w:r><w:t xml:space="preserve">'+xesc(text)+"</w:t></w:r></w:p>";
+  let body=para("ScamLens - Scam Check Report","Title")+
+    para("Verdict: "+a.verdict+"  Score: "+a.score+"/100")+
+    para("Generated: "+new Date().toISOString()+"  Created by Alexander");
+  for(const s of reportSections(a)){body+=para(s.title,"Heading1");
+    for(const l of s.lines)body+=para(l);}
+  const documentXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+"</w:body></w:document>";
+  const stylesXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'+
+    '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:rPr><w:b/><w:sz w:val="40"/></w:rPr></w:style>'+
+    '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:rPr><w:b/><w:color w:val="B45309"/><w:sz w:val="28"/></w:rPr></w:style></w:styles>';
+  return zipStore([
+    ["[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+      '<Default Extension="xml" ContentType="application/xml"/>'+
+      '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'+
+      '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
+    ["_rels/.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+    ["word/document.xml",documentXml],["word/styles.xml",stylesXml]]);
+}
+if(typeof document!=="undefined"){
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const run=()=>{
+    const a=analyze($("msg").value);
+    if(!a.text){alert("Paste a message first");return;}
+    window.__scamlensLast=a;
+    const color=a.score>=60?"#dc2626":a.score>=35?"#ea580c":a.score>=15?"#ca8a04":"#16a34a";
+    $("badge").textContent=a.verdict+" - "+a.score+"/100";
+    $("badge").style.background=color;$("badge").style.color="#fff";
+    $("fill").style.width=a.score+"%";$("fill").style.background=color;
+    $("verdictline").textContent=a.simple;
+    $("breakdown").innerHTML=a.breakdown.length?a.breakdown.map(b=>"<li>"+esc(b)+"</li>").join(""):"<li>No scam pattern matched.</li>";
+    $("flags").innerHTML=a.flags.length?a.flags.map(f=>
+      "<details open><summary>"+esc(f.title)+" (+"+f.weight+")</summary><p>"+esc(f.why)+"</p></details>").join("")
+      :"<p>No red flags found. Still never share OTP or PIN.</p>";
+    $("actions").innerHTML=a.actions.map(x=>"<li>"+esc(x)+"</li>").join("");
+    $("deep").innerHTML=reportSections(a).map((s,i)=>
+      "<details"+(i<2?" open":"")+"><summary>"+esc(s.title)+"</summary><ul>"+
+      s.lines.map(l=>"<li>"+esc(l)+"</li>").join("")+"</ul></details>").join("");
+    $("results").style.display="block";
+    $("results").scrollIntoView({behavior:"smooth"});
+  };
+  $("check").onclick=run;
+  $("clear").onclick=()=>{$("msg").value="";$("results").style.display="none";};
+  document.querySelectorAll("[data-sample]").forEach(b=>b.onclick=()=>{$("msg").value=SAMPLES[b.dataset.sample];run();});
+  const download=(bytes,name,type)=>{const url=URL.createObjectURL(new Blob([bytes],{type}));
+    const link=document.createElement("a");link.href=url;link.download=name;link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);};
+  $("downloadpdf").onclick=()=>{const a=window.__scamlensLast;if(!a)return;
+    download(buildPdfBytes(a),"scamlens-report-"+a.score+".pdf","application/pdf");
+    $("shared").textContent="PDF report downloaded!";};
+  $("downloaddocx").onclick=()=>{const a=window.__scamlensLast;if(!a)return;
+    download(buildDocxBytes(a),"scamlens-report-"+a.score+".docx",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+    $("shared").textContent="DOCX report downloaded!";};
+  $("copywarn").onclick=async()=>{const a=window.__scamlensLast;if(!a)return;
+    const text="⚠️ Scam Alert (checked on ScamLens)\nVerdict: "+a.verdict+" ("+a.score+"/100)\n"+
+      a.simple+"\nRed flags: "+(a.flags.map(f=>f.title).join(", ")||"none")+
+      "\nCheck any suspicious message free: https://mralexander0007.github.io/ScamLens/";
+    await navigator.clipboard.writeText(text);$("shared").textContent="WhatsApp warning copied!";};
+  const params=new URLSearchParams(location.search);
+  if(params.get("demo")==="1"){$("msg").value=SAMPLES.bank;run();}
+  if(params.get("q")){$("msg").value=params.get("q");run();}
+}
+if(typeof module!=="undefined")module.exports={analyze,SAMPLES,VERSION,buildPdfBytes,buildDocxBytes,reportSections};
+</script>
+</body>
+</html>
